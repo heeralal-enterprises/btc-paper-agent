@@ -38,8 +38,8 @@ STATE_FILE = "state.json"
 TRADES_FILE = "trades.csv"
 IST = timezone(timedelta(hours=5, minutes=30))
 
-TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
+TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 
 # ------------------------------------------------------------------
@@ -57,7 +57,7 @@ def fmt_rs(x):
 def send_telegram(text):
     if not TG_TOKEN or not TG_CHAT:
         print("Telegram not configured. Message was:\n" + text)
-        return
+        return False
     try:
         r = requests.post(
             f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
@@ -66,8 +66,11 @@ def send_telegram(text):
         )
         if r.status_code != 200:
             print("Telegram error:", r.status_code, r.text[:200])
+            return False
+        return True
     except Exception as e:  # never crash the run because of Telegram
         print("Telegram exception:", e)
+        return False
 
 
 def get_candles():
@@ -139,7 +142,7 @@ def load_state():
         "wins": 0,
         "losses": 0,
         "started": now_ist().isoformat(),
-        "welcome_sent": False,
+        "welcome_ok": False,
     }
 
 
@@ -175,15 +178,14 @@ def sell_value(qty, price):
 def main():
     state = load_state()
 
-    if not state.get("welcome_sent"):
-        send_telegram(
+    if not state.get("welcome_ok"):
+        state["welcome_ok"] = send_telegram(
             "BTC Paper Agent chalu ho gaya (sirf virtual paisa).\n"
             f"Capital: {fmt_rs(START_CAPITAL)} | Stop-loss: {fmt_rs(STOP_LOSS_RS)} | "
             f"Target: {fmt_rs(TARGET_RS)}\n"
             "Rule: trend upar (EMA50 > EMA200) + chhota dip (RSI < 40) = BUY.\n"
             "Har 15 minute check karunga."
         )
-        state["welcome_sent"] = True
 
     candles = get_candles()
     closes = [c[4] for c in candles]
