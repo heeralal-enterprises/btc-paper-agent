@@ -7,5 +7,6 @@
   "wins": 0,
   "losses": 0,
   "started": "2026-12-16T20:49:00.528125+05:30",
-  "welcome_sent": true
+  "welcome_sent": true,
+  "welcome_ok": true
 }
