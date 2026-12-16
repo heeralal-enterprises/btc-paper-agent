@@ -1,0 +1,11 @@
+{
+  "cash": 5000.0,
+  "tds_withheld": 0.0,
+  "position": null,
+  "last_exit_time": null,
+  "trades_closed": 0,
+  "wins": 0,
+  "losses": 0,
+  "started": "2026-12-16T20:49:00.528125+05:30",
+  "welcome_sent": true
+}
